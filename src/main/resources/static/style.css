@@ -1,0 +1,4 @@
+body { font-family: system-ui, sans-serif; background: #f3f5f8; color: #1d2733; }
+main { max-width: 32rem; margin: 15vh auto; padding: 2rem; background: #fff; border-radius: 8px; }
+input, button { font: inherit; padding: 0.5rem; }
+#message { font-size: 1.25rem; font-weight: 600; }
