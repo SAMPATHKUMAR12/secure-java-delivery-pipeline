@@ -30,6 +30,11 @@ credentials:
               description: "GitHub token for scanning and commit statuses"
               username: "SAMPATHKUMAR12"
               password: "${GITHUB_TOKEN}"
+          - string:
+              scope: GLOBAL
+              id: "sonar-token"
+              description: "SonarQube Cloud analysis token"
+              secret: "${SONAR_TOKEN}"
 
 jobs:
   - script: |
