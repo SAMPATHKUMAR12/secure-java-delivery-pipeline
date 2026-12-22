@@ -19,3 +19,40 @@ appearance:
   themeManager:
     disableUserThemes: false
     theme: "dark"
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - usernamePassword:
+              scope: GLOBAL
+              id: "github-token"
+              description: "GitHub token for scanning and commit statuses"
+              username: "SAMPATHKUMAR12"
+              password: "${GITHUB_TOKEN}"
+
+jobs:
+  - script: |
+      multibranchPipelineJob('secure-java-delivery-pipeline') {
+        branchSources {
+          branchSource {
+            source {
+              github {
+                id('secure-java-delivery-pipeline')
+                credentialsId('github-token')
+                configuredByUrl(true)
+                repositoryUrl('https://github.com/SAMPATHKUMAR12/secure-java-delivery-pipeline')
+                repoOwner('SAMPATHKUMAR12')
+                repository('secure-java-delivery-pipeline')
+                traits {
+                  gitHubBranchDiscovery { strategyId(1) }
+                  gitHubPullRequestDiscovery { strategyId(1) }
+                }
+              }
+            }
+          }
+        }
+        triggers {
+          periodicFolderTrigger { interval('2m') }
+        }
+      }
