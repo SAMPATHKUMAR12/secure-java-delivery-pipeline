@@ -6,3 +6,4 @@ github-branch-source
 credentials-binding
 junit
 dark-theme
+job-dsl

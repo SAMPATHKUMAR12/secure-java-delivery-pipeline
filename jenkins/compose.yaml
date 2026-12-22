@@ -7,6 +7,7 @@ services:
     environment:
       JENKINS_ADMIN_ID: ${JENKINS_ADMIN_ID:?Set this in .env}
       JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:?Set this in .env}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:?Set this in .env}
     volumes:
       - jenkins_home:/var/jenkins_home
     mem_limit: 3g
