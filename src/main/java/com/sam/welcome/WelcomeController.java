@@ -13,7 +13,7 @@ public class WelcomeController {
             @RequestParam(defaultValue = "Guest") String name,
             @RequestParam(defaultValue = "en") String lang) {
         String visitor = name.isBlank() ? "Guest" : name.strip();
-        String greeting = lang == "de" ? "Willkommen" : "Welcome";
+        String greeting = "de".equals(lang) ? "Willkommen" : "Welcome";
         return Map.of("message", greeting + ", " + visitor + "!");
     }
 }
