@@ -23,6 +23,11 @@ mkdir -p "$REPORT_DIR"
 # In production, HTTPS would be handled by a load balancer or ingress.
 printf '10106\tIGNORE\t(HTTP Only Site)\n' > "$REPORT_DIR/zap-rules.conf"
 
+# False positive 43 (source code disclosure): the API repeats the name it
+# receives, so responses always differ. The app never reads files from input.
+# Remove this exception if an endpoint ever loads files.
+printf '43\tIGNORE\t(Source Code Disclosure - File Inclusion)\n' >> "$REPORT_DIR/zap-rules.conf"
+
 docker network create "$NETWORK" >/dev/null
 docker run -d --name "$APP" --network "$NETWORK" --memory 512m "$IMAGE" >/dev/null
 
