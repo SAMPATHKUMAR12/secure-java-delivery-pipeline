@@ -6,12 +6,23 @@ pipeline {
     }
 
     options {
-        timeout(time: 20, unit: 'MINUTES')
+        timeout(time: 30, unit: 'MINUTES')
         buildDiscarder(logRotator(numToKeepStr: '10'))
         disableConcurrentBuilds(abortPrevious: true)
     }
 
     stages {
+        stage('Trivy Code Scan') {
+            steps {
+                sh '''
+                    trivy fs --scanners vuln,secret \
+                        --severity HIGH,CRITICAL --ignore-unfixed \
+                        --skip-dirs target --timeout 15m \
+                        --exit-code 1 .
+                '''
+            }
+        }
+
         stage('Build and Test') {
             steps {
                 sh './mvnw -B clean verify'
@@ -46,6 +57,38 @@ pipeline {
                         -Dsonar.qualitygate.wait=true "$@"
                 '''
             }
+        }
+
+        stage('Build Image') {
+            steps {
+                script {
+                    env.IMAGE = "welcome-app:${env.BUILD_NUMBER}-${env.GIT_COMMIT.substring(0, 7)}"
+                }
+                sh 'docker build --pull -t "$IMAGE" .'
+            }
+        }
+
+        stage('Trivy Image Scan') {
+            steps {
+                sh '''
+                    trivy image --scanners vuln \
+                        --severity HIGH,CRITICAL --ignore-unfixed \
+                        --timeout 15m --exit-code 1 "$IMAGE"
+                '''
+            }
+        }
+
+        stage('Generate SBOM') {
+            steps {
+                sh 'trivy image --format cyclonedx --output sbom.cdx.json "$IMAGE"'
+                archiveArtifacts artifacts: 'sbom.cdx.json', fingerprint: true
+            }
+        }
+    }
+
+    post {
+        cleanup {
+            sh '[ -z "${IMAGE:-}" ] || docker image rm -f "$IMAGE" || true'
         }
     }
 }
