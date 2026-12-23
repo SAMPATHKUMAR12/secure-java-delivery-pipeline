@@ -10,11 +10,16 @@ class WelcomeControllerTest {
 
     @Test
     void greetsVisitorByName() {
-        assertEquals("Welcome, Sam!", controller.welcome(" Sam ").get("message"));
+        assertEquals("Welcome, Sam!", controller.welcome(" Sam ", "en").get("message"));
     }
 
     @Test
     void greetsGuestWhenNameIsBlank() {
-        assertEquals("Welcome, Guest!", controller.welcome("  ").get("message"));
+        assertEquals("Welcome, Guest!", controller.welcome("  ", "en").get("message"));
+    }
+
+    @Test
+    void greetsVisitorInGerman() {
+        assertEquals("Willkommen, Sam!", controller.welcome("Sam", "de").get("message"));
     }
 }
