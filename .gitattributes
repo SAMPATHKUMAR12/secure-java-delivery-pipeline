@@ -3,3 +3,4 @@
 jenkins/** text eol=lf
 Jenkinsfile text eol=lf
 Dockerfile text eol=lf
+scripts/** text eol=lf

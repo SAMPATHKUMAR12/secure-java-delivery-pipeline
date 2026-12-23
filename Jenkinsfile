@@ -6,7 +6,7 @@ pipeline {
     }
 
     options {
-        timeout(time: 30, unit: 'MINUTES')
+        timeout(time: 45, unit: 'MINUTES')
         buildDiscarder(logRotator(numToKeepStr: '10'))
         disableConcurrentBuilds(abortPrevious: true)
     }
@@ -82,6 +82,17 @@ pipeline {
             steps {
                 sh 'trivy image --format cyclonedx --output sbom.cdx.json "$IMAGE"'
                 archiveArtifacts artifacts: 'sbom.cdx.json', fingerprint: true
+            }
+        }
+
+        stage('ZAP Dynamic Scan') {
+            steps {
+                sh 'sh scripts/zap-scan.sh "$IMAGE"'
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'zap-report/*', allowEmptyArchive: true
+                }
             }
         }
     }
