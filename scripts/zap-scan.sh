@@ -44,11 +44,11 @@ until [ "$(docker inspect -f '{{.State.Health.Status}}' "$APP")" = "healthy" ]; 
 done
 
 # Share only the report folder with ZAP, not the whole Jenkins volume
-docker run --rm --name zap-scanner --network "$NETWORK" --memory 2g \
+docker run --rm --name zap-scanner --network "$NETWORK" --cpus 2 --memory 3g --shm-size 512m \
     --mount "type=volume,src=jenkins_jenkins_home,dst=/zap/wrk,volume-subpath=${REPORT_DIR#/var/jenkins_home/}" \
     "$ZAP_IMAGE" zap-full-scan.py \
     -t "http://$APP:8081/api/welcome?name=Sam&lang=en" \
-    -c zap-rules.conf -m 2 -T 15 -I \
+    -c zap-rules.conf -m 2 -T 15 -I -z "-config scanner.threadPerHost=2" \
     -r zap-report.html -J zap-report.json
 
 if grep -Eq '"riskcode": *"[23]"' "$REPORT_DIR/zap-report.json"; then
