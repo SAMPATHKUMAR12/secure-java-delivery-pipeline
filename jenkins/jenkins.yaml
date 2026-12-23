@@ -35,6 +35,12 @@ credentials:
               id: "sonar-token"
               description: "SonarQube Cloud analysis token"
               secret: "${SONAR_TOKEN}"
+          - usernamePassword:
+              scope: GLOBAL
+              id: "ghcr-token"
+              description: "Publishes images to GitHub Container Registry"
+              username: "SAMPATHKUMAR12"
+              password: "${GHCR_TOKEN}"
 
 jobs:
   - script: |

@@ -68,6 +68,7 @@ pipeline {
             }
         }
 
+
         stage('Trivy Image Scan') {
             steps {
                 sh '''
@@ -92,6 +93,33 @@ pipeline {
             post {
                 always {
                     archiveArtifacts artifacts: 'zap-report/*', allowEmptyArchive: true
+                }
+            }
+        }
+
+        stage('Publish Image') {
+            when {
+                branch 'main'
+            }
+            environment {
+                GHCR = credentials('ghcr-token')
+            }
+            steps {
+                sh '''
+                    set +x
+                    export DOCKER_CONFIG="$(mktemp -d)"
+                    trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+                    TARGET="ghcr.io/sampathkumar12/$IMAGE"
+
+                    printf '%s' "$GHCR_PSW" | docker login ghcr.io -u "$GHCR_USR" --password-stdin
+                    docker tag "$IMAGE" "$TARGET"
+                    docker push "$TARGET"
+                    docker image rm "$TARGET"
+                '''
+            }
+            post {
+                success {
+                    echo "Published ghcr.io/sampathkumar12/${env.IMAGE}"
                 }
             }
         }

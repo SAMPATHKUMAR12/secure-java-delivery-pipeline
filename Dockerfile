@@ -1,5 +1,8 @@
 FROM eclipse-temurin:21-jre-alpine
 
+LABEL org.opencontainers.image.source="https://github.com/SAMPATHKUMAR12/secure-java-delivery-pipeline"
+LABEL org.opencontainers.image.description="Demo app built, scanned and published by a secure Jenkins pipeline"
+
 RUN apk upgrade --no-cache \
     && addgroup -S app \
     && adduser -S app -G app
